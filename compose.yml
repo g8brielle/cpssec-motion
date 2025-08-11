@@ -1,6 +1,6 @@
 services:
   nodered:
-    images: nodered/node-red:latest
+    image: nodered/node-red:latest
     container_name: nodered
     restart: unless-stopped
     depends_on:
