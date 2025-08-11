@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     depends_on:
       - openplc
-    ports: 
+    ports:
       - "1880:1880" #nodered web
     volumes:
       - nodered_data:/data
@@ -13,9 +13,8 @@ services:
       - "/dev/gpiomem:/dev/gpiomem" #gpio access
     privileged: true
 
-  
   openplc:
-    image: openplc/openplc_v3:latest
+    image: tuttas/openplc_v3:latest
     container_name: openplc
     restart: unless-stopped
     ports:
