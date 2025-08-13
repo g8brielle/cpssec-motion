@@ -1,31 +1,32 @@
+version: "3.8"
 services:
   nodered:
     image: nodered/node-red:latest
     container_name: nodered
     restart: unless-stopped
-    depends_on:
-      - openplc
     ports:
-      - "1880:1880" #nodered web
+      - "1880:1880"            # Node-RED web
     volumes:
       - nodered_data:/data
-    devices:
-      - "/dev/gpiomem:/dev/gpiomem" #gpio access
-    privileged: true
+    # The next two lines are optional for this project:
+    # devices:
+    #   - "/dev/gpiomem:/dev/gpiomem"
+    # privileged: true
+    networks: [scada]
 
-  openplc:
-    image: tuttas/openplc_v3:latest
-    container_name: openplc
+  mbproxy:
+    image: alpine/socat
+    container_name: mbproxy
+    command: ["-d","-d","TCP-LISTEN:1502,fork,reuseaddr","TCP:host.docker.internal:5020"]
+    networks: [scada]
     restart: unless-stopped
-    ports:
-      - "8080:8080" #openplc web
-      - "502:502" #modbus tcp
-    volumes:
-      - openplc_data:/var/openplc
-    devices:
-      - "/dev/gpiomem:/dev/gpiomem" #gpio access
-    privileged: true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # lets containers reach the host
+
+networks:
+  scada:
+    driver: bridge
 
 volumes:
   nodered_data:
-  openplc_data:
+
